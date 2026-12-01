@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retorno del sistema</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: propuesta para un inversionista
+   IDEA el libro de caja del lavadero: cada mes suma o resta
+   PICTURE barras de caja acumulada mes a mes, cruzando de rojo a amarillo el día que se recupera
+   COLOUR negro de marca, blanco, amarillo #FFC21A como acento, rojo para la deuda
+   TYPE Outfit + Inter
+   LAYOUT laptop: hallazgo y cifras arriba, gráfica ancha con controles al lado; móvil: título, gráfica, controles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#121212,#f2f2f2);--mut:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#e3e3e3,#2a2a2a);--panel:light-dark(#f6f6f4,#171717);--ya:#FFC21A;--neg:light-dark(#c62828,#ff6b6b);--head:#0d0d0d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,34px);font-weight:600;margin-bottom:18px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.top{background:var(--head);color:#f5f5f5;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px)}
+.top p{color:#cfcfcf;max-width:62ch;margin:12px 0 0}
+.top b{color:var(--ya)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-top:28px}
+.kpi{border-top:3px solid var(--ya);padding-top:10px}
+.kpi .v{font:700 clamp(26px,3.2vw,38px)/1.1 Outfit,sans-serif;white-space:nowrap}
+.kpi .l{color:#bdbdbd;font-size:14px}
+.main{display:grid;gap:28px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{color:var(--mut);font-size:14px;margin:8px 0 0}
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pre button{font:600 15px Inter,sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pre button[aria-pressed=true]{background:var(--ya);color:#111;border-color:var(--ya)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.f label{font-size:15px}
+.f small{display:block;color:var(--mut);font-size:13px}
+.f input{font:16px Inter,sans-serif;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.sum{margin-top:12px;font-size:14px;color:var(--mut)}
+.sum b{color:var(--ink);white-space:nowrap}
+.grid3{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.grid3 p{margin:0;color:var(--mut)}
+.mark{display:inline-block;width:28px;height:4px;background:var(--ya);margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:Outfit,sans-serif;font-weight:600}
+td.y{background:color-mix(in srgb,var(--ya) 14%,transparent);font-weight:500}
+.alt{background:var(--panel)}
+.note{color:var(--mut);font-size:14px;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="in">
+<h1 id="titulo">El sistema se paga solo en pocos meses</h1>
+<p>Lavadero con <b>4 puestos y 4 lavadores</b>, lavado base a <b>$15.000</b>. Las cifras salen de supuestos que usted puede cambiar abajo. Ningún dato es del local todavía.</p>
+<div class="kpis">
+<div class="kpi"><div class="v" id="kVentas"></div><div class="l">ventas al mes del lavadero</div></div>
+<div class="kpi"><div class="v" id="kRecup"></div><div class="l">dinero que el sistema recupera al mes</div></div>
+<div class="kpi"><div class="v" id="kMeses"></div><div class="l">para recuperar la implementación</div></div>
+<div class="kpi"><div class="v" id="kAnio"></div><div class="l">ganancia neta el primer año</div></div>
+</div>
+</div></header>
+
+<section class="band"><div class="in main">
+<div>
+<h2 id="gTit">Caja acumulada del sistema, mes a mes</h2>
+<div class="fig" id="fig"></div>
+<p class="cap">Cada barra es lo recuperado menos lo pagado hasta ese mes. Rojo: todavía se debe la inversión. Amarillo: ya es ganancia. El primer mes de licencia va incluido en la implementación.</p>
+</div>
+<div class="ctrl">
+<div class="pre" role="group" aria-label="Escenario">
+<button type="button" data-p="cons" aria-pressed="false">Conservador</button>
+<button type="button" data-p="prob" aria-pressed="true">Probable</button>
+</div>
+<div id="campos"></div>
+<p class="sum" id="cuenta"></p>
+</div>
+</div></section>
+
+<section class="band" id="propuesta"><div class="in">
+<h2>La propuesta</h2>
+<div class="grid3" style="margin-bottom:26px">
+<div><span class="mark"></span><h3>Implementación $1.350.000</h3><p>Instalación en el local, configuración con su marca y sus servicios, creación de usuarios, capacitación de todo el equipo, 15 días de acompañamiento y el primer mes de licencia incluido.</p></div>
+<div><span class="mark"></span><h3>Mensualidad $150.000</h3><p>Para los dueños, 1 administrador y 4 lavadores. Incluye nube, respaldo, actualizaciones y soporte por WhatsApp. Contrato de 6 meses con precio congelado.</p></div>
+<div><span class="mark"></span><h3>Sin sacarlo todo de una vez</h3><p>La implementación se puede pagar de contado o con el plan de arranque: $350.000 al firmar y el resto en 5 cuotas de $200.000 junto con la mensualidad.</p></div>
+</div>
+<h3 style="margin-bottom:10px">Plan de arranque, mes a mes</h3>
+<div class="scroll"><table>
+<thead><tr><th>Cuándo</th><th>Implementación</th><th>Mensualidad</th><th>Paga</th></tr></thead>
+<tbody>
+<tr><td>Al firmar (mes 1)</td><td>$350.000</td><td>incluida</td><td class="y"><b>$350.000</b></td></tr>
+<tr><td>Meses 2 a 6</td><td>$200.000</td><td>$150.000</td><td class="y"><b>$350.000</b> al mes</td></tr>
+<tr><td>Mes 7 en adelante</td><td>—</td><td>$150.000</td><td class="y"><b>$150.000</b> al mes</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">El total de la implementación es el mismo, $1.350.000; solo se reparte. Valores en pesos colombianos. El computador, la TV, el router y la UPS los pone el lavadero.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>De dónde sale el dinero</h2>
+<div class="grid3">
+<div><span class="mark"></span><h3>Lavados que no se escapan</h3><p>Cada moto entra con placa, foto y servicio. Se cobra solo al entregar, nada se borra, y anular un cobro exige el PIN del dueño. La caja se recibe con conteo a ciegas entre turnos.</p></div>
+<div><span class="mark"></span><h3>Más motos con los mismos puestos</h3><p>Se recomienda el lavador con menos trabajo pendiente. La TV de sala anuncia con voz cuando la moto está lista, y el cliente que vuelve se recibe en tres toques.</p></div>
+<div><span class="mark"></span><h3>El dueño ve todo sin estar</h3><p>Ventas, caja, gastos y nómina en el celular desde cualquier lugar. La comisión de cada lavador se calcula sola, con su comprobante firmado.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in main">
+<div>
+<h2 id="uTit">En las otras apps, cada usuario nuevo sube la cuenta</h2>
+<div class="fig" id="ufig"></div>
+<p class="cap">Mensualidad publicada según el número de personas que usan el sistema. RENDA no publica precio por encima de 5 licencias. MiLavad cobra US$19,99 (≈ $78.000) y no publica límite. DaliWash con IVA.</p>
+</div>
+<div class="ctrl">
+<div class="f" style="border-top:0"><label for="u_n">Personas con acceso<small>dueños, administradores y lavadores</small></label><input id="u_n" type="number" min="1" max="12" step="1" value="7"></div>
+<input id="u_r" type="range" min="1" max="12" step="1" value="7" aria-label="Personas con acceso" style="width:100%;accent-color:#FFC21A;margin:10px 0 14px">
+<div id="uLista"></div>
+<p class="sum">El plan de $150.000 cubre a los dueños, 1 administrador y 4 lavadores, con instalación, TV de sala y funcionamiento sin internet incluidos.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>La diferencia con otros sistemas</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lo que importa</th><th>Este sistema</th><th>Apps de lavadero por suscripción</th><th>Cuaderno o Excel</th></tr></thead>
+<tbody id="comp"></tbody>
+</table></div>
+<p class="note" style="margin-top:12px">Precios publicados en las páginas de RENDA, MiLavad (US$19,99 al mes, no indica límite de usuarios), DaliWash y Dosil, consultados el 1 de diciembre de 2026. Pueden cambiar: confirmarlos antes de citarlos.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Cómo leer estos números</h2>
+<p class="note">Son supuestos, no promesas. El escenario conservador solo cuenta un lavado al día que hoy se escapa sin registrar, y ninguna moto adicional. Con los datos reales del primer mes se rehace este cálculo con las cifras del propio lavadero.</p>
+</div></section>
+
+<script>
+{
+const F=[
+ ['lav','Lavadores',0,'',1],
+ ['motos','Motos por lavador al día',0,'',1],
+ ['precio','Precio promedio del lavado','$','',500],
+ ['dias','Días de trabajo al mes',0,'',1],
+ ['esc','Lavados que hoy se escapan al día',0,'sin registrar o sin cobrar',1],
+ ['extra','Motos adicionales al día',0,'por mejor flujo y atención',1],
+ ['impl','Implementación','$','pago único',50000],
+ ['mens','Mensualidad','$','desde el mes 2',10000]];
+const P={prob:{lav:4,motos:6,precio:15000,dias:26,esc:1,extra:1,impl:1350000,mens:150000},cons:{lav:4,motos:6,precio:15000,dias:26,esc:1,extra:0,impl:1350000,mens:150000}};
+let v={...P.prob};
+const $=id=>document.getElementById(id);
+const cop=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('es-CO');
+const corto=n=>{const a=Math.abs(n),s=n<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':s+'$'+Math.round(a/1e3)+' mil'};
+$('campos').innerHTML=F.map(([k,l,u,h,st])=>`<div class="f"><label for="i_${k}">${l}${h?`<small>${h}</small>`:''}</label><input id="i_${k}" type="number" inputmode="numeric" min="0" step="${st}"></div>`).join('');
+const fill=()=>F.forEach(([k])=>$('i_'+k).value=v[k]);
+F.forEach(([k])=>$('i_'+k).addEventListener('input',e=>{v[k]=Math.max(0,+e.target.value||0);marcar(null);calc()}));
+const marcar=p=>document.querySelectorAll('.pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
+document.querySelectorAll('.pre button').forEach(b=>b.addEventListener('click',()=>{v={...P[b.dataset.p]};fill();marcar(b.dataset.p);calc()}));
+const COMP=[
+ ['Funciona sin internet','Sí. El PC del local atiende celulares y TV por Wi-Fi y sube todo al volver','No: DaliWash y Dosil lo dicen en sus preguntas frecuentes; RENDA y MiLavad son en la nube','Sí, pero sin control'],
+ ['Control antifraude de la caja','PIN del dueño, conteo a ciegas, nada se borra, alertas al dueño','Registro de ventas básico','No'],
+ ['Nómina por comisión','Automática, con comprobante firmado','Varía','A mano'],
+ ['TV de sala con voz','Anuncia la moto lista con su placa','Por lo general no','No'],
+ ['El dueño ve todo desde el celular','Sí, ventas, caja, gastos y nómina','Sí','No'],
+ ['Hecho a la medida del lavadero','Su marca, sus servicios y cambios que usted pida','Igual para todos los clientes','—'],
+ ['Instalación y capacitación en el local','Incluidas, con 15 días de acompañamiento','Por su cuenta','—'],
+ ['Soporte','WhatsApp directo con quien lo construyó','Mesa de ayuda general','—'],
+ ['Costo mensual para 7 usuarios (1–2 dueños, 1 administrador, 4 lavadores)','$150.000, todo incluido','RENDA: hasta 5 licencias por $99.000; 7 usuarios = plan a cotizar. DaliWash: $120.000 + IVA ($142.800). Dosil: $109.000–144.500 según plan','$0, más lo que se pierde'],
+ ['Instalación de equipos, TV y capacitación en sitio','Incluida en la implementación','No incluida: se configura por su cuenta','—']];
+const H=['Lo que importa','Este sistema','Apps de lavadero por suscripción','Cuaderno o Excel'];
+$('comp').innerHTML=COMP.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${H[i]}"${i==1?' class="y"':''}>${i==0?'<b>'+c+'</b>':c}</td>`).join('')+'</tr>').join('');
+const fig=$('fig');let serie=[];
+function draw(){
+ const W=fig.clientWidth,Hh=fig.clientHeight,ml=64,mr=10,mt=24,mb=30,w=W-ml-mr,h=Hh-mt-mb;
+ if(!serie.length||w<=0)return;
+ const mx=Math.max(0,...serie),mn=Math.min(0,...serie),rg=(mx-mn)||1,y=x=>mt+(mx-x)/rg*h,bw=w/12;
+ const step=W<520?2:1;let s='';
+ const ticks=[mn,0,mx].filter((t,i,a)=>a.indexOf(t)===i);
+ ticks.forEach(t=>{s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" ${t===0?'stroke-width="2" stroke="var(--mut)"':''}/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${corto(t)}</text>`});
+ serie.forEach((c,i)=>{const x=ml+i*bw+bw*.14,bwi=bw*.72,y0=y(0),y1=y(c),top=Math.min(y0,y1),hh=Math.max(1,Math.abs(y1-y0));
+  s+=`<rect x="${x}" y="${top}" width="${bwi}" height="${hh}" rx="3" fill="${c<0?'var(--neg)':'var(--ya)'}"/>`;
+  if(i%step===0||i===11)s+=`<text x="${x+bwi/2}" y="${Hh-8}" text-anchor="middle" font-size="13" fill="var(--mut)">${i+1}</text>`});
+ const L=serie[11];
+ s+=`<text x="${W-mr}" y="${Math.max(16,y(L)-8)}" text-anchor="end" font-size="14" font-weight="600" fill="var(--ink)">Mes 12: ${corto(L)}</text>`;
+ fig.innerHTML=`<svg aria-label="Caja acumulada por mes">${s}</svg>`;
+ fig.querySelectorAll('text').forEach(t=>{t.style.paintOrder='stroke';t.style.stroke='var(--bg)';t.style.strokeWidth='4px'});
+}
+function calc(){
+ const ventas=v.lav*v.motos*v.precio*v.dias,recup=(v.esc+v.extra)*v.precio*v.dias,neto=recup-v.mens;
+ serie=Array.from({length:12},(_,i)=>(i+1)*recup-v.impl-i*v.mens);
+ const anio=serie[11];const m=serie.findIndex(c=>c>=0);
+ $('kVentas').textContent=corto(ventas);$('kRecup').textContent=corto(recup);
+ $('kMeses').textContent=m<0?'más de 12 meses':(m+1)+(m===0?' mes':' meses');
+ $('kAnio').textContent=corto(anio);
+ $('titulo').textContent=m<0?'Con estos supuestos el sistema no se paga en el primer año':`El sistema se paga solo en ${m+1} ${m===0?'mes':'meses'}`;
+ const pct=ventas?(v.mens/ventas*100).toLocaleString('es-CO',{maximumFractionDigits:1}):'0';
+ $('cuenta').innerHTML=`Ventas: ${v.lav} × ${v.motos} × ${cop(v.precio)} × ${v.dias} = <b>${cop(ventas)}</b>. Recuperado: ${v.esc+v.extra} lavados al día × ${cop(v.precio)} × ${v.dias} = <b>${cop(recup)}</b>. La mensualidad es <b>${pct}%</b> de las ventas y equivale a <b>${v.precio?Math.ceil(v.mens/v.precio):0} lavados</b> al mes. Neto mensual: <b>${cop(neto)}</b>.`;
+ draw();
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+const S=[
+ {n:'Este sistema',c:'var(--ya)',w:5,f:u=>150000,nota:'instalación, TV y sin internet incluidos'},
+ {n:'DaliWash',c:'#7a8aa0',w:2.5,f:u=>u<=4?95200:u<=14?142800:238000,nota:'salta de plan al pasar de 4'},
+ {n:'Dosil',c:'#9c7ac0',w:2.5,f:u=>90000+Math.max(0,u-2)*3833,nota:'$3.833 por cada usuario extra'},
+ {n:'RENDA',c:'#c0857a',w:2.5,f:u=>u<=1?75000:u<=5?99000:null,nota:'1 licencia $75.000; más de 5, a cotizar'},
+ {n:'MiLavad',c:'#8aa07a',w:2.5,f:u=>78000,nota:'no publica límite de usuarios'}];
+const uf=$('ufig');let un=7;
+function udraw(){
+ const W=uf.clientWidth,Hh=uf.clientHeight,ml=64,mr=W<520?12:110,mt=16,mb=30,w=W-ml-mr,h=Hh-mt-mb;if(w<=0)return;
+ const ymax=200000,x=u=>ml+(u-1)/11*w,y=c=>mt+(1-c/ymax)*h;let s='';
+ [0,50000,100000,150000,200000].forEach(t=>s+=`<line x1="${ml}" x2="${ml+w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${corto(t)}</text>`);
+ for(let u=1;u<=12;u++)if(W>=520||u%2)s+=`<text x="${x(u)}" y="${Hh-8}" text-anchor="middle" font-size="13" fill="var(--mut)">${u}</text>`;
+ s+=`<line x1="${x(un)}" x2="${x(un)}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+ S.slice().reverse().forEach(o=>{let d='',p=null,last=null;
+  for(let u=1;u<=12;u++){const c=o.f(u);if(c==null){p=null;continue}
+   const X0=x(Math.max(1,u-.5)),X1=x(Math.min(12,u+.5)),Y=y(c);
+   d+=(p==null?`M${X0},${Y}`:`L${X0},${p}L${X0},${Y}`)+`L${X1},${Y}`;p=Y;last={X:X1,Y}}
+  s+=`<path d="${d}" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linejoin="round"/>`;
+  if(o.n==='RENDA')s+=`<text x="${x(5.6)}" y="${y(99000)-8}" font-size="13" fill="${o.c}">a cotizar →</text>`;
+  if(W>=520&&last)s+=`<text x="${last.X+6}" y="${last.Y+4}" font-size="13" font-weight="${o.w>3?700:500}" fill="var(--ink)">${o.n}</text>`});
+ uf.innerHTML=`<svg aria-label="Mensualidad según usuarios">${s}</svg>`;
+ uf.querySelectorAll('text').forEach(t=>{t.style.paintOrder='stroke';t.style.stroke='var(--bg)';t.style.strokeWidth='4px'});
+}
+function ucalc(){
+ $('uLista').innerHTML=S.map(o=>{const c=o.f(un);return `<div class="f"><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${o.c};margin-right:8px"></span><b>${o.n}</b><small>${o.nota}</small></span><b style="text-align:right;white-space:nowrap">${c==null?'a cotizar':cop(c)}</b></div>`}).join('');
+ udraw();
+}
+const setU=val=>{un=Math.min(12,Math.max(1,Math.round(+val||1)));$('u_n').value=un;$('u_r').value=un;ucalc()};
+$('u_n').addEventListener('input',e=>setU(e.target.value));$('u_r').addEventListener('input',e=>setU(e.target.value));
+const uro=new ResizeObserver(udraw);uro.observe(uf);ucalc();
+fill();calc();
+}
+</script>
+
+</body>
+</html>
